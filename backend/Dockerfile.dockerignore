@@ -1,0 +1,10 @@
+.env
+storage/logs/*
+tests
+.git
+app/Http/Controllers/TrainingController.php
+routes/api-training.php
+database/migrations/2026_12_16_000002_create_training_tables.php
+database/seeders/DemoSeeder.php
+database/seeders/TrainingSeeder.php
+docker/postgres-init-training.sh

@@ -1,0 +1,22 @@
+services:
+  db:
+    environment:
+      LAB_DB_DATABASE: ${LAB_DB_DATABASE:-cism_training}
+      LAB_DB_USERNAME: ${LAB_DB_USERNAME:-cism_lab}
+      LAB_DB_PASSWORD: ${LAB_DB_PASSWORD:?Set LAB_DB_PASSWORD in the local .env file}
+    volumes:
+      - ./backend/docker/postgres-init-training.sh:/docker-entrypoint-initdb.d/10-training.sh:ro
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.training
+    environment:
+      APP_ENV: local
+      DEMO_SEED_ENABLED: "true"
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Set a unique DEMO_PASSWORD in the local .env file}
+      APP_TRAINING_ROUTES_ENABLED: "true"
+      LAB_DB_HOST: db
+      LAB_DB_PORT: 5432
+      LAB_DB_DATABASE: ${LAB_DB_DATABASE:-cism_training}
+      LAB_DB_USERNAME: ${LAB_DB_USERNAME:-cism_lab}
+      LAB_DB_PASSWORD: ${LAB_DB_PASSWORD:?Set LAB_DB_PASSWORD in the local .env file}

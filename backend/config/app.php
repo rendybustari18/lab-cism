@@ -41,6 +41,10 @@ return [
 
     'debug' => (bool) env('APP_DEBUG', false),
 
+    'demo_seed_enabled' => (bool) env('DEMO_SEED_ENABLED', false),
+    'demo_seed_password' => env('DEMO_PASSWORD'),
+    'training_routes_enabled' => (bool) env('APP_TRAINING_ROUTES_ENABLED', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL
