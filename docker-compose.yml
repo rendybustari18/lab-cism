@@ -2,38 +2,40 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: cism
-      POSTGRES_USER: cism
-      POSTGRES_PASSWORD: cism-local-only
+      POSTGRES_DB: ${DB_DATABASE:-cism}
+      POSTGRES_USER: ${DB_USERNAME:-cism}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the deployment environment}
     volumes:
-      - "pgdata:/var/lib/postgresql/data"
-      - "./backend/docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-training.sql:ro"
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cism -d cism"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-cism} -d ${DB_DATABASE:-cism}"]
       interval: 5s
       timeout: 3s
       retries: 20
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     environment:
-      APP_ENV: production
+      APP_ENV: ${APP_ENV:-production}
       APP_DEBUG: "false"
-      APP_KEY: base64:Q0lTTVRyYWluaW5nS2V5Rm9yTG9jYWxVc2VPbmx5MTI=
-      APP_URL: http://127.0.0.1:8080
+      APP_KEY: ${APP_KEY:?Set a unique APP_KEY in the deployment environment}
+      APP_URL: ${APP_URL:?Set APP_URL to the deployment URL (HTTPS for business deployments)}
+      DEMO_SEED_ENABLED: "false"
+      APP_TRAINING_ROUTES_ENABLED: "false"
+      SANCTUM_TOKEN_EXPIRATION: ${SANCTUM_TOKEN_EXPIRATION:-30}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
       DB_CONNECTION: pgsql
       DB_HOST: db
       DB_PORT: 5432
-      DB_DATABASE: cism
-      DB_USERNAME: cism
-      DB_PASSWORD: cism-local-only
-      LAB_DB_HOST: db
-      LAB_DB_PORT: 5432
-      LAB_DB_DATABASE: cism_training
-      LAB_DB_USERNAME: cism_lab
-      LAB_DB_PASSWORD: cism-lab-local
+      DB_DATABASE: ${DB_DATABASE:-cism}
+      DB_USERNAME: ${DB_USERNAME:-cism}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the deployment environment}
     depends_on:
-      db: {condition: service_healthy}
-    volumes: ["sdsdata:/var/www/html/storage/app/private"]
+      db:
+        condition: service_healthy
+    volumes:
+      - sdsdata:/var/www/html/storage/app/private
     healthcheck:
       test: ["CMD", "php", "artisan", "migrate:status", "--no-interaction"]
       interval: 10s
@@ -41,9 +43,11 @@ services:
       retries: 10
   frontend:
     build: ./frontend
-    ports: ["127.0.0.1:${CISM_HTTP_PORT:-8081}:80"]
+    ports:
+      - "127.0.0.1:${CISM_HTTP_PORT:-8081}:80"
     depends_on:
-      backend: {condition: service_healthy}
+      backend:
+        condition: service_healthy
 volumes:
   pgdata:
   sdsdata:
