@@ -15,7 +15,7 @@
 
 Backend menjalankan migrasi dan seeder demo saat mulai. Port web hanya terikat ke localhost. Ubah port dengan variabel `CISM_HTTP_PORT`, misalnya `CISM_HTTP_PORT=8082 sudo docker compose up --build -d`.
 
-Gunakan akun pelatihan di [DEMO_ACCOUNTS.md](DEMO_ACCOUNTS.md). Untuk panduan peserta, baca [STUDENT_GUIDE.md](STUDENT_GUIDE.md). Deskripsi fitur, role, dan tanggung jawab ada di [documentation.md](documentation.md). 
+Salin `.env.example` ke `.env` dan isi semua nilainya sebelum `docker compose up` (lihat [SECURITY_ASSESSMENT.md](SECURITY_ASSESSMENT.md), bagian 6). Gunakan akun pelatihan di [DEMO_ACCOUNTS.md](DEMO_ACCOUNTS.md). Untuk panduan peserta, baca [STUDENT_GUIDE.md](STUDENT_GUIDE.md). Deskripsi fitur, role, dan tanggung jawab ada di [documentation.md](documentation.md). 
 ## Menghentikan dan menjalankan kembali
 
 Hentikan container tanpa menghapus data:

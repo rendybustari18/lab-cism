@@ -1,4 +1,10 @@
 .env
-storage/logs/*
-tests
+.env.*
+!.env.example
 .git
+vendor
+node_modules
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+tests
