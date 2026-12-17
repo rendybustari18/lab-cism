@@ -5,7 +5,15 @@
 ## Menjalankan aplikasi
 
 1. Pastikan Docker dan Docker Compose tersedia.
-2. Dari folder proyek, jalankan:
+2. Siapkan file `.env` dari `.env.example`, lalu isi rahasia unik:
+
+   ```bash
+   cp .env.example .env
+   echo "APP_KEY=base64:$(openssl rand -base64 32)" >> .env
+   # isi DB_PASSWORD, LAB_DB_PASSWORD, CISM_DEMO_PASSWORD dengan nilai unik
+   ```
+
+3. Dari folder proyek, jalankan:
 
    ```bash
    sudo docker compose up --build -d

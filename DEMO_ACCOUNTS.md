@@ -1,6 +1,6 @@
 # Demo accounts
 
-All accounts use password `CismDemo!2026`.
+All accounts use the password supplied via the `CISM_DEMO_PASSWORD` environment variable (minimum 12 characters, mixed case, number, symbol).
 
 | Role | Email | Access |
 |---|---|---|
