@@ -1,4 +1,11 @@
 .env
+.env.*
+vendor
+node_modules
+.phpunit.cache
+.phpunit.result.cache
+storage/app/private/*
+!storage/app/private/.gitignore
 storage/logs/*
 tests
 .git

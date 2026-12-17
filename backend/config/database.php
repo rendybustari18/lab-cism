@@ -99,20 +99,6 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
-        'training' => [
-            'driver' => 'pgsql',
-            'host' => env('LAB_DB_HOST', env('DB_HOST', '127.0.0.1')),
-            'port' => env('LAB_DB_PORT', '5432'),
-            'database' => env('LAB_DB_DATABASE', 'cism_training'),
-            'username' => env('LAB_DB_USERNAME', 'cism_lab'),
-            'password' => env('LAB_DB_PASSWORD', ''),
-            'charset' => 'utf8',
-            'prefix' => '',
-            'prefix_indexes' => true,
-            'search_path' => 'public',
-            'sslmode' => env('DB_SSLMODE', 'prefer'),
-        ],
-
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),

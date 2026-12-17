@@ -1,14 +1,12 @@
-# Demo accounts
+# Akun demo CISM
 
-All accounts use password `CismDemo!2026`.
+Password awal seluruh akun demo dibuat saat menjalankan `setup-local.ps1` dan tersimpan sebagai `CISM_DEMO_PASSWORD` pada `.env` lokal. Seed hanya membuat akun yang belum ada. Gunakan database retest baru untuk memastikan password yang dihasilkan berlaku.
 
-| Role | Email | Access |
-|---|---|---|
-| Admin | admin@cism.local | Dashboard, user management, supplier/material management, approval, reports, audit |
-| Warehouse Staff | warehouse@cism.local | Inventory movements, issue approved requests, SDS documents, reports |
-| Requester | requester1@cism.local | Submit requests and view own requests |
-| Requester | requester2@cism.local | Submit requests and view own requests |
+| Akun | Role |
+|---|---|
+| `admin@cism.local` | Admin |
+| `warehouse@cism.local` | Warehouse |
+| `requester1@cism.local` | Requester |
+| `requester2@cism.local` | Requester |
 
-These accounts sign in to the normal CISM business interface. There is no Practice Lab menu or participant-facing walkthrough. The instructor supplies account access and manages isolated training fixtures.
-
-Training-only credentials. Do not reuse outside local training.
+Gunakan akun ini hanya untuk deployment lokal yang dibuat dari Compose retest. Reviewer bisa membuat konfigurasi dan akun demo sendiri saat menyiapkan salinan proyek.
