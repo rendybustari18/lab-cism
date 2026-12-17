@@ -5,13 +5,14 @@
 ## Menjalankan aplikasi
 
 1. Pastikan Docker dan Docker Compose tersedia.
-2. Dari folder proyek, jalankan:
+2. Salin `.env.example` menjadi `.env`, lalu isi semua nilainya. Buat `APP_KEY` dengan `echo "base64:$(openssl rand -base64 32)"`. Jangan commit `.env`.
+3. Dari folder proyek, jalankan:
 
    ```bash
    sudo docker compose up --build -d
    ```
 
-3. Buka <http://127.0.0.1:8081>.
+4. Buka <http://127.0.0.1:8081>.
 
 Backend menjalankan migrasi dan seeder demo saat mulai. Port web hanya terikat ke localhost. Ubah port dengan variabel `CISM_HTTP_PORT`, misalnya `CISM_HTTP_PORT=8082 sudo docker compose up --build -d`.
 
@@ -35,6 +36,18 @@ Hapus container dan volume database beserta seluruh data lokal:
 ```bash
 sudo docker compose down -v
 ```
+
+## Menguji perbaikan keamanan
+
+`security-tests/verify.sh` menguji 21 issue keamanan (I-01 sampai I-21) lewat API aplikasi yang sedang berjalan, lalu mencetak `PASS` atau `FAIL` per issue. Penjelasan setiap issue ada di PDF dokumentasi perbaikan keamanan.
+
+Syarat: `.env` berisi `CISM_TRAINING_ENABLED=true`, aplikasi sudah berjalan, dan skrip dijalankan dari bash (Linux, macOS, atau Git Bash di Windows).
+
+```bash
+MODE=docker bash security-tests/verify.sh
+```
+
+Skrip ini mengubah data: fixture training di-reset, dan user, bahan serta supplier uji dibuat. Jalankan paling sering sekali per menit, karena batas login dan upload akan membuat run kedua gagal. Hanya untuk instalasi lokal.
 
 ## Cakupan aplikasi
 

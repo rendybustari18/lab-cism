@@ -50,7 +50,7 @@ return [
     |
     */
 
-    'expiration' => null,
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 480), // I-10: tokens expire after 8 hours
 
     /*
     |--------------------------------------------------------------------------
