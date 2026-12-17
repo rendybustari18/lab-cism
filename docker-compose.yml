@@ -4,7 +4,8 @@ services:
     environment:
       POSTGRES_DB: cism
       POSTGRES_USER: cism
-      POSTGRES_PASSWORD: cism-local-only
+      POSTGRES_PASSWORD: "${CISM_DB_PASSWORD:?Set CISM_DB_PASSWORD in the root .env file}"
+      LAB_DB_PASSWORD: "${CISM_LAB_DB_PASSWORD:?Set CISM_LAB_DB_PASSWORD in the root .env file}"
     volumes:
       - "pgdata:/var/lib/postgresql/data"
       - "./backend/docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-training.sql:ro"
@@ -18,19 +19,21 @@ services:
     environment:
       APP_ENV: production
       APP_DEBUG: "false"
-      APP_KEY: base64:Q0lTTVRyYWluaW5nS2V5Rm9yTG9jYWxVc2VPbmx5MTI=
+      APP_KEY: "${CISM_APP_KEY:?Set CISM_APP_KEY in the root .env file}"
       APP_URL: http://127.0.0.1:8080
       DB_CONNECTION: pgsql
       DB_HOST: db
       DB_PORT: 5432
       DB_DATABASE: cism
       DB_USERNAME: cism
-      DB_PASSWORD: cism-local-only
+      DB_PASSWORD: "${CISM_DB_PASSWORD:?Set CISM_DB_PASSWORD in the root .env file}"
       LAB_DB_HOST: db
       LAB_DB_PORT: 5432
       LAB_DB_DATABASE: cism_training
       LAB_DB_USERNAME: cism_lab
-      LAB_DB_PASSWORD: cism-lab-local
+      LAB_DB_PASSWORD: "${CISM_LAB_DB_PASSWORD:?Set CISM_LAB_DB_PASSWORD in the root .env file}"
+      CISM_DEMO_SEED: "${CISM_DEMO_SEED:-false}"
+      CISM_LAB_ENABLED: "${CISM_LAB_ENABLED:-false}"
     depends_on:
       db: {condition: service_healthy}
     volumes: ["sdsdata:/var/www/html/storage/app/private"]

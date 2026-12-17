@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -14,6 +15,7 @@ class TrainingController extends Controller
     {
         if($case==='authentication') return $this->authenticate($r);
         abort_unless(auth()->check(),401);
+        abort_unless(auth()->user()->role==='admin',403);
         return match($case) {
             'report'=>$this->report($r),
             'supplier'=>$this->supplier($r),
@@ -32,7 +34,7 @@ class TrainingController extends Controller
     private function report(Request $r)
     {
         $d=$r->validate(['search'=>'nullable|string|max:150']); $search=$d['search']??'';
-        $rows=$this->lab()->select("SELECT id,name,stock FROM (SELECT id,name,stock FROM training_lab WHERE case_key='report') AS demo WHERE name LIKE '%{$search}%'");
+        $rows=$this->lab()->table('training_lab')->where('case_key','report')->where('name','like','%'.$search.'%')->get(['id','name','stock']);
         return ['records'=>$rows,'count'=>count($rows)];
     }
 
@@ -67,9 +69,10 @@ class TrainingController extends Controller
 
     private function authenticate(Request $r)
     {
-        $d=$r->validate(['email'=>'required|email','password'=>'nullable|string|max:150']);
-        $ok=$d['email']==='training@cism.local';
-        return response()->json(['authenticated'=>$ok,'session'=>$ok?'training-session-only':null],$ok?200:401);
+        $d=$r->validate(['email'=>'required|email','password'=>'required|string|max:150']);
+        $fixture=$this->lab()->table('training_lab')->where('case_key','authentication')->first();
+        $ok=$d['email']==='training@cism.local' && $fixture && $fixture->password_hash && Hash::check($d['password'],$fixture->password_hash);
+        return response()->json(['authenticated'=>(bool)$ok],$ok?200:401);
     }
 
     private function workflow(Request $r)

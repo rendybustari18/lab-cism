@@ -11,4 +11,4 @@ All accounts use password `CismDemo!2026`.
 
 These accounts sign in to the normal CISM business interface. There is no Practice Lab menu or participant-facing walkthrough. The instructor supplies account access and manages isolated training fixtures.
 
-Training-only credentials. Do not reuse outside local training.
+These accounts are created only when `CISM_DEMO_SEED=true`. Training-only credentials. Do not enable or reuse them outside an isolated local training instance.

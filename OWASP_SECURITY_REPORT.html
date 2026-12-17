@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ringkasan hasil pemeriksaan keamanan OWASP untuk aplikasi CISM.">
+  <title>Laporan Pemeriksaan Keamanan OWASP — CISM</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #62718a;
+      --line: #dce4ef;
+      --surface: #ffffff;
+      --canvas: #f3f6fb;
+      --navy: #10233f;
+      --blue: #2874d0;
+      --blue-soft: #eaf3ff;
+      --red: #b42318;
+      --red-soft: #fff0ef;
+      --amber: #9a5b00;
+      --amber-soft: #fff5df;
+      --green: #16794a;
+      --green-soft: #eaf8f0;
+      --shadow: 0 16px 42px rgba(27, 49, 83, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 15px/1.6 "Segoe UI", Arial, sans-serif;
+    }
+
+    a { color: #155eb0; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: #0c4283; }
+    code { font: .92em Consolas, "Courier New", monospace; }
+
+    .hero {
+      padding: 46px 24px 72px;
+      color: #fff;
+      background:
+        radial-gradient(ellipse at 86% 0%, rgba(71, 151, 255, .36), transparent 36%),
+        linear-gradient(125deg, #10233f 0%, #173c69 65%, #1b5794 100%);
+    }
+
+    .hero-inner, main, footer { width: min(1380px, calc(100% - 40px)); margin: 0 auto; }
+    .eyebrow { margin: 0 0 8px; color: #c5dcf8; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { max-width: 860px; margin: 0; font-size: clamp(30px, 5vw, 48px); line-height: 1.12; letter-spacing: -.035em; }
+    .subtitle { max-width: 840px; margin: 16px 0 0; color: #e1edfc; font-size: 17px; }
+
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .meta span { padding: 6px 11px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; background: rgba(255,255,255,.08); color: #f4f8ff; font-size: 13px; }
+
+    main { position: relative; margin-top: -34px; padding-bottom: 48px; }
+    .status-banner {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 22px;
+      padding: 18px 20px;
+      border: 1px solid #f1d08a;
+      border-radius: 14px;
+      background: var(--amber-soft);
+      box-shadow: var(--shadow);
+    }
+    .status-icon { flex: 0 0 30px; display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #ffe3a3; color: #754600; font-weight: 800; }
+    .status-banner strong { display: block; margin-bottom: 3px; color: #704300; }
+    .status-banner p { margin: 0; color: #654f2e; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat, .panel { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }
+    .stat { padding: 19px 21px; }
+    .stat-label { color: var(--muted); font-size: 13px; font-weight: 650; }
+    .stat-value { display: block; margin-top: 3px; color: var(--navy); font-size: 29px; font-weight: 750; line-height: 1.2; }
+    .stat-note { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }
+
+    .panel { margin: 0 0 24px; padding: 24px; }
+    .section-heading { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-content: space-between; margin-bottom: 17px; }
+    h2 { margin: 0; color: var(--navy); font-size: 23px; line-height: 1.25; letter-spacing: -.02em; }
+    h3 { margin: 20px 0 8px; color: var(--navy); font-size: 16px; }
+    .section-desc { max-width: 850px; margin: 7px 0 0; color: var(--muted); }
+    .tag { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px; background: var(--blue-soft); color: #1d5ca7; font-size: 11px; font-weight: 750; white-space: nowrap; }
+
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 11px; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    th, td { padding: 12px 13px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { position: sticky; top: 0; z-index: 1; background: #edf3fa; color: #34445e; font-size: 12px; font-weight: 750; letter-spacing: .025em; }
+    td { color: #35445a; font-size: 13px; }
+    tbody tr:nth-child(even) { background: #f9fbfe; }
+    tbody tr:hover { background: #f0f6ff; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .runtime-table { min-width: 760px; }
+    .findings-table { min-width: 1480px; }
+    .findings-table th:first-child, .findings-table td:first-child { width: 44px; text-align: center; }
+    .findings-table th:nth-child(2) { min-width: 210px; }
+    .findings-table th:nth-child(3) { min-width: 205px; }
+    .findings-table th:nth-child(n+4) { min-width: 190px; }
+    .findings-table td { line-height: 1.55; }
+
+    .severity, .result { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .severity-high { background: var(--red-soft); color: var(--red); }
+    .severity-medium { background: var(--amber-soft); color: var(--amber); }
+    .severity-low { background: #eef2f7; color: #58677c; }
+    .severity-note { background: var(--blue-soft); color: #205b9b; }
+    .result-pass { background: var(--green-soft); color: var(--green); }
+    .result-fail { background: var(--red-soft); color: var(--red); }
+    .result-partial { background: var(--amber-soft); color: var(--amber); }
+
+    .callout {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-left: 4px solid var(--blue);
+      border-radius: 7px;
+      background: #f0f6ff;
+      color: #334865;
+    }
+    .callout p { margin: 0; }
+    .todo-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 24px; margin: 0; padding-left: 20px; color: #43536b; }
+    .todo-list li { padding-left: 3px; }
+
+    footer { padding: 0 0 34px; color: var(--muted); font-size: 13px; }
+    footer p { margin: 6px 0; }
+
+    @media (max-width: 760px) {
+      .hero { padding: 34px 20px 58px; }
+      .hero-inner, main, footer { width: min(100% - 24px, 1380px); }
+      .stats { grid-template-columns: 1fr; gap: 10px; }
+      .stat { padding: 15px 17px; }
+      .stat-value { font-size: 25px; }
+      .panel { padding: 17px 14px; }
+      .todo-list { grid-template-columns: 1fr; }
+      .findings-table { min-width: 1350px; }
+    }
+
+    @media print {
+      body { background: #fff; font-size: 11px; }
+      .hero { padding: 20px; background: var(--navy) !important; print-color-adjust: exact; }
+      .hero-inner, main, footer { width: 100%; }
+      main { margin-top: 16px; }
+      .panel, .stat, .status-banner { box-shadow: none; break-inside: avoid; }
+      .table-wrap { overflow: visible; }
+      .findings-table { min-width: 0; font-size: 9px; }
+      th, td { padding: 6px; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">CISM · Security assessment</p>
+      <h1>Laporan Pemeriksaan Keamanan OWASP</h1>
+      <p class="subtitle">Hasil pemeriksaan kode dan pengujian runtime terbatas untuk Chemical Inventory Management System.</p>
+      <div class="meta" aria-label="Informasi laporan">
+        <span>Tanggal: 17 Desember 2026</span>
+        <span>Target runtime: localhost:8095</span>
+        <span>Referensi: OWASP Top 10:2021</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <aside class="status-banner" aria-label="Status pemeriksaan">
+      <span class="status-icon" aria-hidden="true">!</span>
+      <div>
+        <strong>Status: remediation diterapkan — verifikasi belum selesai</strong>
+        <p>Docker Compose build/start berhasil; frontend, backend, dan PostgreSQL healthy. GET / memberi HTTP 200; GET /api/dashboard tanpa maupun dengan Accept memberi 401 JSON. Backend feature-test suite dan matriks keamanan lengkap masih belum dijalankan.</p>
+      </div>
+    </aside>
+
+    <section class="stats" aria-label="Ringkasan">
+      <article class="stat">
+        <span class="stat-label">Temuan kode</span>
+        <strong class="stat-value">7</strong>
+        <span class="stat-note">3 temuan awal + 4 temuan re-check (data exposure, CORS/header, lockout admin, CSV); semuanya diperbaiki</span>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Pemeriksaan runtime utama</span>
+        <strong class="stat-value">6</strong>
+        <span class="stat-note">Login, dashboard, API, pembatasan role, logout, dan error response</span>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Kondisi layanan saat diperiksa</span>
+        <strong class="stat-value">HTTP 200</strong>
+        <span class="stat-note">Halaman login tersedia di localhost:8095</span>
+      </article>
+    </section>
+
+    <section class="panel" aria-labelledby="runtime-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="runtime-title">Hasil pengujian runtime</h2>
+          <p class="section-desc">Baseline dan pemeriksaan pascaremediasi pada stack lokal yang dibangun ulang dengan project/volume terisolasi.</p>
+        </div>
+        <span class="tag">Live check · localhost</span>
+      </div>
+      <div class="table-wrap">
+        <table class="runtime-table">
+          <thead>
+            <tr>
+              <th scope="col">Pemeriksaan</th>
+              <th scope="col">Hasil aktual</th>
+              <th scope="col">Status</th>
+              <th scope="col">Catatan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Halaman web</td>
+              <td><code>GET /</code> → HTTP 200</td>
+              <td><span class="result result-pass">Lulus</span></td>
+              <td>Halaman login tampil; listener terikat ke <code>127.0.0.1</code> dan <code>::1</code>.</td>
+            </tr>
+            <tr>
+              <td>Login Admin dan dashboard</td>
+              <td><code>POST /api/login</code> dan <code>GET /api/dashboard</code> → HTTP 200</td>
+              <td><span class="result result-pass">Lulus</span></td>
+              <td>Hasil baseline sebelum remediation; dashboard menampilkan 4 bahan dan 0 permintaan menunggu saat itu.</td>
+            </tr>
+            <tr>
+              <td>GET endpoint dengan token Admin</td>
+              <td>Profile, dashboard, users, suppliers, materials, requests, reports, audit logs → HTTP 200</td>
+              <td><span class="result result-pass">Lulus</span></td>
+              <td>Hanya membaca data; tidak ada mutasi stok atau permintaan.</td>
+            </tr>
+            <tr>
+              <td>Akses Admin ke endpoint khusus Warehouse</td>
+              <td><code>/api/movements</code> dan <code>/api/documents</code> → HTTP 403</td>
+              <td><span class="result result-pass">Lulus</span></td>
+              <td>Respons konsisten dengan pembatasan role yang diterapkan.</td>
+            </tr>
+            <tr>
+              <td>Logout dan akses setelah logout</td>
+              <td>Logout → HTTP 200; dashboard tanpa sesi → HTTP 401 JSON</td>
+              <td><span class="result result-pass">Lulus</span></td>
+              <td>Token sesi yang digunakan untuk pemeriksaan dicabut saat logout.</td>
+            </tr>
+            <tr>
+              <td>API tanpa header <code>Accept</code></td>
+              <td>Baseline: tanpa Accept → 500 HTML. Pascaremediasi: tanpa/dengan Accept → 401 JSON.</td>
+              <td><span class="result result-pass">Lulus pada endpoint ini</span></td>
+              <td>Redirect tamu API ke route login yang tidak ada diperbaiki. Backend feature-test suite tetap belum dijalankan.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <p><strong>Batas uji live:</strong> Tidak ada payload eksploitasi, perubahan akun, operasi stok, upload, atau mutasi fixture yang dijalankan pada aplikasi aktif. Pesan error resource di browser berasal dari request unauthenticated/403 selama pengujian, bukan error JavaScript pada alur login normal.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="remediation-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="remediation-title">Perbaikan yang diterapkan</h2>
+          <p class="section-desc">Compose build/start dan pemeriksaan runtime terbatas sudah lulus; backend feature-test suite masih belum dijalankan.</p>
+        </div>
+        <span class="result result-partial">Verifikasi tertunda</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Area</th><th>Perubahan</th><th>Status verifikasi</th></tr></thead>
+          <tbody>
+            <tr><td>Query &amp; akses lab</td><td>Query training memakai binding; operasi fixture admin-only; semua route lab default-off pada template melalui <code>CISM_LAB_ENABLED</code>; login training diberi rate limit.</td><td>Feature tests tersedia tetapi belum dijalankan. Local test .env sengaja mengaktifkan lab hanya pada localhost.</td></tr>
+            <tr><td>Token &amp; akun</td><td>Akun nonaktif ditolak pada request; token dicabut saat deaktivasi; expiry Sanctum 60 menit; token frontend hanya di memori; error logout terlihat.</td><td>Source/feature tests ditinjau; end-to-end expiry/revocation belum diuji. XSS aktif tetap dapat mengakses token selama halaman aktif.</td></tr>
+            <tr><td>API &amp; browser</td><td>Unauthenticated API dengan dan tanpa <code>Accept</code> menghasilkan 401 JSON pada localhost; Nginx memberi CSP dan security headers.</td><td>API dashboard dan CSP/X-Frame-Options terverifikasi. Error cases lain dan TLS deployment belum diuji.</td></tr>
+            <tr><td>Secrets &amp; demo</td><td>Compose build/start, database fresh initialization, dan healthchecks lulus. Compose memakai key/password lokal dari `.env`; template mematikan demo seed/lab.</td><td>Audit deployment nonlokal belum dilakukan. Jangan salin `.env` lokal; volume PostgreSQL lama tidak otomatis mengganti password.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="findings-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="findings-title">Temuan dan risiko keamanan</h2>
+          <p class="section-desc">Tabel berikut merangkum akar masalah awal, dampak, remediation, langkah verifikasi, dan risiko tersisa. Pemeriksaan runtime lokal lulus terbatas; feature-test suite dan audit deployment nonlokal belum selesai.</p>
+        </div>
+        <span class="tag">OWASP Top 10:2021</span>
+      </div>
+      <div class="table-wrap">
+        <table class="findings-table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Severity / OWASP</th>
+              <th scope="col">Lokasi</th>
+              <th scope="col">Issue dan akar masalah</th>
+              <th scope="col">Dampak</th>
+              <th scope="col">Mitigasi / perbaikan</th>
+              <th scope="col">Langkah verifikasi</th>
+              <th scope="col">Risiko tersisa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><span class="severity severity-medium">MEDIUM</span><br>Confidence 9/10<br>A03 · Injection</td>
+              <td><code>backend/app/Http/Controllers/TrainingController.php:34-35</code><br><code>backend/routes/api.php:10-16</code></td>
+              <td>Baseline menemukan SQL injection pada pencarian training karena input disisipkan ke SQL tanpa binding.</td>
+              <td>Sebelum perbaikan, pemegang token dapat mengubah cakupan hasil baca database training yang terpisah dari data bisnis.</td>
+              <td>Query builder/binding diterapkan; route lab kini default-off melalui <code>CISM_LAB_ENABLED</code>.</td>
+              <td>Feature test input literal ditambahkan; perlu jalankan test dan uji mode lab dalam container disposable.</td>
+              <td>Remediation belum terverifikasi; lab masih bisa diaktifkan secara sengaja dan hanya boleh memakai data sintetis.</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><span class="severity severity-low">LOW</span><br>Confidence 9/10<br>A01 · Broken Access Control</td>
+              <td><code>backend/app/Http/Controllers/TrainingController.php:16, 46-58, 75-78</code><br><code>backend/routes/api.php:17-22</code></td>
+              <td>Baseline menemukan handler fixture yang hanya memeriksa autentikasi dan tidak konsisten memeriksa role/pemilik.</td>
+              <td>Sebelum perbaikan, pengguna bertoken berpotensi membaca atau mengubah fixture; tidak ada bukti akses ke stok bisnis.</td>
+              <td>Operasi fixture kini admin-only; route lab ditutup dengan 404 kecuali <code>CISM_LAB_ENABLED=true</code>; login training dibatasi rate.</td>
+              <td>Feature tests akses non-Admin dan mode lab mati ditambahkan; belum dijalankan.</td>
+              <td>Admin tetap dapat mengubah fixture bila lab diaktifkan. Jangan aktifkan lab pada deployment bisnis.</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><span class="severity severity-medium">MEDIUM</span><br>Confidence 9/10<br>A01 · Broken Access Control<br>A07 · Identification and Authentication Failures</td>
+              <td><code>backend/app/Http/Controllers/CismController.php:19, 33</code><br><code>backend/config/sanctum.php:53</code><br><code>frontend/src/App.vue:7, 14-17</code></td>
+              <td>Baseline menemukan token akun nonaktif tetap bisa dipakai, expiry tidak eksplisit, token disimpan di <code>localStorage</code>, dan error logout ditelan.</td>
+              <td>Sebelum perbaikan, akses dapat berlanjut setelah akun dinonaktifkan; XSS dapat membaca token persisten.</td>
+              <td>Middleware menolak akun nonaktif; deaktivasi mencabut token dalam transaksi; expiry 60 menit; token hanya di memori; error logout terlihat; CSP/security headers ditambahkan.</td>
+              <td>Feature tests ditambahkan; build frontend, uji browser, dan validasi expiry belum dilakukan.</td>
+              <td>XSS aktif tetap dapat membaca token in-memory. Token curian dapat dipakai sampai expiry atau revokasi; pencarian pola XSS statis bukan audit menyeluruh.</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><span class="severity severity-note">OBSERVASI</span><br>Bukan bypass autentikasi terkonfirmasi</td>
+              <td><code>GET http://localhost:8095/api/dashboard</code></td>
+              <td>Baseline tanpa header <code>Accept</code> memberi HTTP 500 HTML; sesudah rebuild, tanpa/dengan header JSON keduanya 401 JSON.</td>
+              <td>Klien API tanpa header yang diharapkan melihat kegagalan server generik. Pemeriksaan tidak menunjukkan akses tanpa autentikasi.</td>
+              <td>Exception API kini dirender sebagai JSON dan regression test 401 tanpa <code>Accept</code> ditambahkan.</td>
+              <td>Verifikasi GET pada endpoint ini lulus. Feature-test suite otomatis belum dijalankan.</td>
+              <td>Belum mencakup semua endpoint dan semua jenis exception; automated regression test masih perlu dijalankan.</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><span class="severity severity-note">RISIKO DEPLOYMENT</span><br>A02 · Cryptographic Failures<br>A05 · Security Misconfiguration</td>
+              <td><code>docker-compose.yml:7-33, 44</code><br><code>backend/database/seeders/DatabaseSeeder.php:14</code><br><code>frontend/src/App.vue:7</code></td>
+              <td>Baseline menemukan kredensial tetap, seed akun demo otomatis, dan endpoint lab tanpa gate konfigurasi.</td>
+              <td>Rahasia lama berisiko diketahui; akun demo/lab berbahaya jika ikut deployment bisnis.</td>
+              <td>Compose memakai key/password dari `.env`; template mematikan seed demo/lab. Workspace lokal menggunakan `.env` ignored berisi secrets acak dengan demo/lab aktif khusus localhost agar startup tetap praktis.</td>
+              <td>Fresh isolated container/DB sudah berhasil dibuat. Audit secret/image/log deployment nonlokal, verifikasi debug, dan rotasi credential lama masih perlu dilakukan.</td>
+              <td>Jangan salin `.env` lokal ke deployment nonlokal. Volume PostgreSQL lama tidak merotasi password; mematikan seed tidak menghapus akun demo yang sudah ada. Rahasia lama tetap perlu dirotasi.</td>
+            </tr>
+                          <tr>
+                            <td>6</td>
+                            <td><span class="severity severity-note">HIGH</span><br>A01 / A02 · Excessive Data Exposure</td>
+                            <td><code>backend/app/Http/Controllers/CismController.php</code> (<code>index</code>)</td>
+                            <td>Re-check: <code>GET /api/users</code> (admin) mengembalikan semua kolom, termasuk hash bcrypt <code>password</code> dan <code>remember_token</code>.</td>
+                            <td>Hash seluruh akun dapat diekstrak untuk cracking offline.</td>
+                            <td>Query users dibatasi ke kolom aman (id, name, email, role, active, timestamps).</td>
+                            <td>Terverifikasi di stack lokal: sebelum perbaikan bocor, sesudahnya tidak ada <code>password</code>/<code>remember_token</code>.</td>
+                            <td>Hash yang pernah terkirim dianggap terekspos; ganti password bila bukan data demo.</td>
+                          </tr>
+                          <tr>
+                            <td>7</td>
+                            <td><span class="severity severity-note">MEDIUM</span><br>A05 · Security Misconfiguration</td>
+                            <td><code>backend/config/cors.php</code>, <code>frontend/nginx.conf</code>, <code>backend/Dockerfile</code></td>
+                            <td>API membalas <code>Access-Control-Allow-Origin: *</code>, membocorkan <code>X-Powered-By: PHP/8.3.x</code>, dan tanpa <code>Cache-Control: no-store</code>.</td>
+                            <td>Situs lain dapat membaca respons API bila token dimiliki; fingerprinting versi; data tersimpan di cache.</td>
+                            <td>CORS allowlist kosong (same-origin), <code>expose_php=Off</code>, header disembunyikan, <code>no-store</code> dan security headers untuk <code>/api/</code>.</td>
+                            <td>Request dengan <code>Origin</code> asing: tidak ada ACAO dan X-Powered-By; ada <code>no-store</code>.</td>
+                            <td>HSTS/TLS perlu dipasang di reverse proxy produksi.</td>
+                          </tr>
+                          <tr>
+                            <td>8</td>
+                            <td><span class="severity severity-note">MEDIUM</span><br>A04 · Insecure Design</td>
+                            <td><code>backend/app/Http/Controllers/CismController.php</code> (<code>update</code>, <code>destroy</code>)</td>
+                            <td>Admin dapat menghapus/menonaktifkan diri sendiri atau admin aktif terakhir; hapus user tidak mencabut token.</td>
+                            <td>Lockout administrasi permanen.</td>
+                            <td>Dilarang hapus diri sendiri dan menghapus/mendemosi/menonaktifkan admin aktif terakhir; token dicabut saat user dihapus.</td>
+                            <td>Terverifikasi: <code>DELETE /users/1</code> dan <code>active:false</code> ditolak 422.</td>
+                            <td>Admin dapat menurunkan admin lain; pertimbangkan approval workflow.</td>
+                          </tr>
+                          <tr>
+                            <td>9</td>
+                            <td><span class="severity severity-note">LOW</span><br>A03 · CSV/Formula Injection</td>
+                            <td><code>backend/app/Http/Controllers/CismController.php</code> (<code>report</code>)</td>
+                            <td>Ekspor CSV menulis nilai mentah; sel berawalan <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code> dapat dieksekusi sebagai formula di spreadsheet.</td>
+                            <td>Eksekusi formula/eksfiltrasi di workstation pengguna.</td>
+                            <td>Sel berawalan karakter formula diberi prefiks <code>'</code>.</td>
+                            <td>Ekspor normal terverifikasi; payload formula belum diuji.</td>
+                            <td>Perilaku antar aplikasi spreadsheet belum diuji.</td>
+                          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="why-risk-title">
+      <h2 id="why-risk-title">Mengapa masih ada risiko tersisa?</h2>
+      <p class="section-desc">“Risiko tersisa” tidak berarti semua temuan belum diperbaiki. Ada batas teknis yang melekat, pekerjaan operasional pada instalasi yang sudah ada, dan kontrol yang belum diuji menyeluruh.</p>
+      <ul class="todo-list">
+        <li><strong>Batas teknis — XSS dan token in-memory.</strong> Menghapus <code>localStorage</code> mengurangi token yang tertinggal setelah browser ditutup, tetapi JavaScript berbahaya yang sedang berjalan pada origin aplikasi tetap dapat membaca token dari memori. CSP mengurangi peluang eksekusi script tak tepercaya, bukan jaminan XSS mustahil. Pengurangan lebih lanjut memerlukan audit XSS menyeluruh atau perubahan desain autentikasi ke cookie <code>HttpOnly</code> dengan proteksi CSRF.</li>
+        <li><strong>Pekerjaan operasional — database lama.</strong> Variabel password Compose hanya dipakai ketika volume PostgreSQL pertama kali dibuat. Mengubah `.env` tidak mengubah password role di volume yang sudah ada; role perlu dirotasi pada database tersebut. Demikian pula, <code>CISM_DEMO_SEED=false</code> mencegah akun demo baru dibuat, tetapi tidak menghapus akun demo yang sudah tersimpan. Rahasia lama yang pernah digunakan juga perlu dirotasi.</li>
+        <li><strong>Validasi belum menyeluruh — backend.</strong> Docker Compose build/start dan pemeriksaan runtime terbatas sudah lulus, tetapi feature-test suite tidak ada di production image karena memakai <code>composer install --no-dev</code>. GET 401 JSON membuktikan kontrol pada endpoint itu aktif, bukan bahwa seluruh matriks role, mutasi, dan alur bisnis lulus.</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="remaining-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="remaining-title">Pengujian yang belum dilakukan</h2>
+          <p class="section-desc">Lakukan di lingkungan disposable sebelum menyatakan security review final.</p>
+        </div>
+        <span class="result result-partial">Belum lengkap</span>
+      </div>
+      <ul class="todo-list">
+        <li>Uji negatif login, akun nonaktif, expiry dan revokasi token.</li>
+        <li>Uji matriks izin untuk Admin, Warehouse, dan Requester.</li>
+        <li>Uji akses lintas pemilik pada permintaan dan dokumen.</li>
+        <li>Uji regresi SQL injection dengan parameter binding.</li>
+        <li>Uji konkurensi persetujuan, reservasi, dan penerbitan stok.</li>
+        <li>Uji upload/unduh SDS, tipe file, ukuran, dan otorisasi.</li>
+        <li>Verifikasi persistensi audit untuk aksi penting.</li>
+        <li>Audit TLS, security headers/CSP, rahasia, dan konfigurasi deployment nonlokal.</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="method-title">
+      <h2 id="method-title">Cakupan dan batasan</h2>
+      <ul>
+        <li>Review ini menggabungkan pemeriksaan source code dengan pengujian live terbatas pada localhost.</li>
+        <li>Pemeriksaan frontend berfokus pada autentikasi/token dan pola HTML/JavaScript berisiko; ini bukan audit XSS menyeluruh.</li>
+        <li>Tidak ada payload eksploitasi atau pengujian mutasi destruktif pada aplikasi aktif.</li>
+        <li>Dua temuan pertama berhubungan dengan endpoint training dan database terpisah.</li>
+        <li>Aplikasi memuat Google Fonts dari domain eksternal; ini menambah dependensi pihak ketiga dan mengungkap metadata koneksi browser ke penyedia.</li>
+        <li>Hasil ini bukan jaminan bahwa tidak ada kerentanan lain dan bukan sertifikasi OWASP ASVS.</li>
+      </ul>
+      <p><a href="OWASP_SECURITY_REVIEW.md">Buka dokumentasi lengkap: OWASP_SECURITY_REVIEW.md</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Dokumen:</strong> ringkasan hasil uji dan temuan CISM · <strong>Status:</strong> parsial, belum final.</p>
+    <p>Gunakan hanya pada lingkungan yang berizin. Pengujian yang mengubah data harus dilakukan dengan fixture sintetis pada lingkungan terisolasi.</p>
+  </footer>
+</body>
+</html>
