@@ -1,15 +1,18 @@
+# Secrets come from .env next to this file (copy .env.example and fill it in). I-17
 services:
   db:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: cism
-      POSTGRES_USER: cism
-      POSTGRES_PASSWORD: cism-local-only
+      POSTGRES_USER: cism_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      CISM_APP_PASSWORD: ${CISM_APP_PASSWORD:?set CISM_APP_PASSWORD in .env}
+      CISM_LAB_PASSWORD: ${CISM_LAB_PASSWORD:?set CISM_LAB_PASSWORD in .env}
     volumes:
       - "pgdata:/var/lib/postgresql/data"
-      - "./backend/docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-training.sql:ro"
+      - "./backend/docker/postgres-init.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cism -d cism"]
+      test: ["CMD-SHELL", "pg_isready -U cism_admin -d cism"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -18,19 +21,21 @@ services:
     environment:
       APP_ENV: production
       APP_DEBUG: "false"
-      APP_KEY: base64:Q0lTTVRyYWluaW5nS2V5Rm9yTG9jYWxVc2VPbmx5MTI=
+      APP_KEY: ${APP_KEY:?set APP_KEY in .env}
       APP_URL: http://127.0.0.1:8080
       DB_CONNECTION: pgsql
       DB_HOST: db
       DB_PORT: 5432
       DB_DATABASE: cism
-      DB_USERNAME: cism
-      DB_PASSWORD: cism-local-only
+      DB_USERNAME: cism_app
+      DB_PASSWORD: ${CISM_APP_PASSWORD:?set CISM_APP_PASSWORD in .env}
       LAB_DB_HOST: db
       LAB_DB_PORT: 5432
       LAB_DB_DATABASE: cism_training
       LAB_DB_USERNAME: cism_lab
-      LAB_DB_PASSWORD: cism-lab-local
+      LAB_DB_PASSWORD: ${CISM_LAB_PASSWORD:?set CISM_LAB_PASSWORD in .env}
+      CISM_TRAINING_ENABLED: ${CISM_TRAINING_ENABLED:-false}
+      SANCTUM_EXPIRATION: ${SANCTUM_EXPIRATION:-480}
     depends_on:
       db: {condition: service_healthy}
     volumes: ["sdsdata:/var/www/html/storage/app/private"]
