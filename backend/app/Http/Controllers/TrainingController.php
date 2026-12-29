@@ -32,7 +32,7 @@ class TrainingController extends Controller
     private function report(Request $r)
     {
         $d=$r->validate(['search'=>'nullable|string|max:150']); $search=$d['search']??'';
-        $rows=$this->lab()->select("SELECT id,name,stock FROM (SELECT id,name,stock FROM training_lab WHERE case_key='report') AS demo WHERE name LIKE '%{$search}%'");
+        $rows=$this->lab()->table('training_lab')->select('id','name','stock')->where('case_key','report')->where('name','like','%'.$search.'%')->get()->all();
         return ['records'=>$rows,'count'=>count($rows)];
     }
 
